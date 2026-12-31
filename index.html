@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>♡ Paint Pastel</title>
+<style>
+:root{--pink:#ffc1d5;--pale:#ffedf2;--mid:#ff dbe6;--line:#c66f94;--ink:#7f3f5b}
+*{box-sizing:border-box}body{margin:0;background:#ffedf2;color:var(--ink);font:14px Tahoma,Arial,sans-serif}
+.app{max-width:1500px;margin:12px auto;border:2px solid #d98eae;background:#ffdbe6;box-shadow:0 3px 12px #b76b8a33}
+.titlebar{background:#ffc1d5;padding:8px 12px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
+.windowbtn{letter-spacing:5px;background:#ffedf2;border:1px solid #c66f94;padding:2px 8px}
+.menu{display:flex;gap:0;background:#ffedf2;border-bottom:2px solid #d98eae;flex-wrap:wrap}.menu button{border:0;background:transparent;padding:9px 13px;color:inherit;font:inherit}.menu button:hover{background:#ffc1d5}
+.workspace{display:grid;grid-template-columns:150px minmax(0,1fr) 190px;gap:8px;padding:9px;min-height:590px}
+.tools,.layers{background:#ffedf2;border:1px solid #d98eae;padding:8px}.paneltitle{font-weight:bold;font-size:12px;margin:2px 0 8px;border-bottom:1px solid #e6a8c2;padding-bottom:5px}
+.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}.tool{height:42px;background:#ffdbe6;border:1px solid #d98eae;color:#85445f;font-size:18px}.tool small{display:block;font-size:9px}.tool.active{background:#ffc1d5;border:2px solid #a34d75;animation:toolPop .18s ease-out}.tool:focus-visible{outline:3px solid #a34d75;outline-offset:1px}@keyframes toolPop{0%{transform:scale(.92)}100%{transform:scale(1)}}.colorreadout{display:flex;align-items:center;gap:7px;margin-top:8px;padding:6px;background:#ffdbe6;border:1px solid #d98eae;font-size:11px}.colorchip{width:28px;height:28px;border:1px solid #8c5670;flex:none;transition:transform .22s,box-shadow .22s}.colorchip.flash{animation:colorPulse .38s ease-out}@keyframes colorPulse{0%{transform:scale(.75);box-shadow:0 0 0 0 #d98eae}55%{transform:scale(1.35);box-shadow:0 0 0 8px #ffc1d566}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
+.options{font-size:12px;margin-top:12px}.options label{display:block;margin:7px 0}.options input{max-width:100%;width:100%}
+.center{min-width:0;display:flex;flex-direction:column}.canvasbar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#ffedf2;border:1px solid #d98eae;padding:7px;flex-wrap:wrap}.canvasbar button,.layers button,.savebtn{background:#ffdbe6;border:1px solid #c66f94;color:#7f3f5b;padding:6px 9px}
+.stage{flex:1;min-height:440px;overflow:auto;background:#f7dce7;border:2px inset #d98eae;padding:18px;display:flex;align-items:flex-start;justify-content:flex-start}
+.canvasstack{position:relative;flex:none;background:white;box-shadow:0 1px 4px #8d547033}.canvasstack canvas{position:absolute;inset:0;touch-action:none}
+.palette{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:10px}.swatch{height:22px;border:1px solid #b87591;padding:0}
+.layers{font-size:12px}.layerrow{display:flex;align-items:center;gap:5px;margin:5px 0;padding:6px;background:#ffdbe6;border:1px solid #e2a0bc}.layerrow.active{outline:2px solid #a34d75}.layerrow span{flex:1}.layerrow button{padding:3px 5px}
+.layeractions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.hint{font-size:11px;line-height:1.5;margin-top:12px}
+.status{background:#ffedf2;border-top:1px solid #d98eae;padding:7px 10px;font-size:11px;display:flex;justify-content:space-between;gap:8px}
+@media(max-width:800px){.workspace{grid-template-columns:110px minmax(0,1fr)}.layers{grid-column:1/-1}.tool{height:38px}.stage{min-height:350px;padding:8px}.palette{grid-template-columns:repeat(8,1fr)}}
+@media(max-width:480px){.workspace{grid-template-columns:1fr}.tools{order:2}.center{order:1}.layers{order:3}.toolgrid{grid-template-columns:repeat(4,1fr)}.tool{height:45px}.stage{min-height:320px}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="titlebar"><span>🖌 untitled - Paint Pastel</span><span class="windowbtn">－ □ ×</span></div>
+<nav class="menu"><button id="fileMenu">Archivo</button><button id="editMenu">Editar</button><button id="viewMenu">Ver</button><button id="imageMenu">Imagen</button><button id="colorsMenu">Colores</button><button id="helpMenu">Ayuda</button></nav>
+<div class="workspace">
+<aside class="tools"><div class="paneltitle">Herramientas</div>
+<div class="toolgrid">
+<button class="tool active" data-tool="pen" title="Lápiz">✎<small>Lápiz</small></button>
+<button class="tool" data-tool="eraser" title="Borrador">▱<small>Borrador</small></button>
+<button class="tool" data-tool="line" title="Línea">／<small>Línea</small></button>
+<button class="tool" data-tool="rect" title="Rectángulo">▱<small>Rectángulo</small></button>
+<button class="tool" data-tool="ellipse" title="Elipse">◯<small>Elipse</small></button>
+<button class="tool" data-tool="fill" title="Cubo de pintura">▨<small>Cubeta</small></button>
+<button class="tool" data-tool="select" title="Seleccionar y mover">▧<small>Seleccionar</small></button>
+<button class="tool" data-tool="text" title="Texto">A<small>Texto</small></button>
+</div>
+<div class="options"><div class="paneltitle">Tamaño de lienzo</div>
+<label>Ancho (px)<input id="widthInput" type="number" min="100" max="3000" value="1200"></label>
+<label>Alto (px)<input id="heightInput" type="number" min="100" max="3000" value="800"></label>
+<button id="resizeCanvas">Aplicar tamaño</button>
+<div class="paneltitle" style="margin-top:12px">Grosor</div><input id="brushSize" type="range" min="1" max="50" value="6"><span id="brushLabel">6 px</span>
+</div></aside>
+<main class="center">
+<div class="canvasbar"><span id="canvasInfo">Lienzo 1200 × 800 px</span><div><button id="zoomOut">−</button><span id="zoomLabel">100%</span><button id="zoomIn">＋</button><button id="zoomReset">1:1</button></div></div>
+<div class="stage" id="stage"><div class="canvasstack" id="canvasStack"></div></div>
+<div class="palette" id="palette"></div><div class="colorreadout"><span class="colorchip" id="colorChip"></span><span id="colorName">Color seleccionado</span></div>
+<div class="canvasbar" style="margin-top:8px"><span>♡ Paleta pastel</span><div><button id="undo">↶ Deshacer</button><button id="redo">↷ Rehacer</button><button id="clear">Limpiar capa</button><button class="savebtn" id="save">Guardar PNG ↓</button></div></div>
+</main>
+<aside class="layers"><div class="paneltitle">Capas (máx. 3)</div><div id="layerList"></div><div class="layeractions"><button id="addLayer">＋ Nueva capa</button><button id="deleteLayer">－ Eliminar</button></div><div class="hint">Selecciona una capa para dibujar sobre ella. Puedes ocultarla o mostrarla con el icono del ojo. El PNG se guarda con todas las capas visibles combinadas.</div></aside>
+</div>
+<div class="status"><span id="statusText">Listo ♡</span><span>Paint Pastel · Guardado local en tu dispositivo</span></div>
+</div>
+<script>
+(()=>{
+const stack=document.getElementById('canvasStack'),stage=document.getElementById('stage'),list=document.getElementById('layerList');
+const palette=['#7f3f5b','#b4698f','#e69ab9','#ffc1d5','#ff dbe6'.replace(' ',''),'#ffedf2','#a58bbe','#8ba9b2','#8cc7e8','#a6dba8','#ffe49a','#ffffff','#777777','#333333'];
+let W=1200,H=800,active=0,tool='pen',color='#7f3f5b',brush=6,zoom=1,drawing=false,start=null,layers=[];
+let selection=null,lasso=[],selImg=null,selX=0,selY=0,moveStart=null,previewX=0,previewY=0;
+const overlay=document.createElement('canvas');overlay.width=W;overlay.height=H;overlay.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:999';stack.appendChild(overlay);
+function layer(name){let c=document.createElement('canvas');c.width=W;c.height=H;c.style.width=W+'px';c.style.height=H+'px';stack.appendChild(c);return{name,canvas:c,visible:true,history:[],future:[]}}
+function snap(l){let v=l.canvas.toDataURL();if(l.history.at(-1)!==v)l.history.push(v);if(l.history.length>40)l.history.shift();l.future=[]}
+function restore(l,v){let im=new Image();im.onload=()=>{let c=l.canvas.getContext('2d');c.clearRect(0,0,W,H);c.drawImage(im,0,0)};im.src=v}
+function render(){layers.forEach((l,i)=>{l.canvas.style.display=l.visible?'block':'none';l.canvas.style.zIndex=i});list.innerHTML='';layers.forEach((l,i)=>{let r=document.createElement('div');r.className='layerrow'+(i===active?' active':'');r.innerHTML=`<button title="Mostrar/ocultar">${l.visible?'◉':'○'}</button><span>${l.name}</span><button title="Activar capa">✎</button>`;r.children[0].onclick=()=>{l.visible=!l.visible;render()};r.children[2].onclick=()=>{active=i;render()};r.onclick=e=>{if(e.target===r){active=i;render()}};list.appendChild(r)});document.getElementById('addLayer').disabled=layers.length>=3;document.getElementById('statusText').textContent=`Capa activa: ${layers[active].name} · ${layers.length}/3`}
+function position(e){let r=stack.getBoundingClientRect();return{x:(e.clientX-r.left)/zoom,y:(e.clientY-r.top)/zoom}}
+function outline(){let c=overlay.getContext('2d');c.clearRect(0,0,W,H);if(!selection||!selImg)return; c.drawImage(selImg,previewX,previewY);c.save();c.strokeStyle='#a34d75';c.lineWidth=2;c.setLineDash([6,4]);c.lineDashOffset=(Date.now()/90)%10;c.beginPath();selection.forEach((q,i)=>i?c.lineTo(q.x+(previewX-selX),q.y+(previewY-selY)):c.moveTo(q.x+(previewX-selX),q.y+(previewY-selY)));c.closePath();c.stroke();c.restore()}
+function getLassoImage(canvas,path){let minX=Math.max(0,Math.floor(Math.min(...path.map(q=>q.x)))),minY=Math.max(0,Math.floor(Math.min(...path.map(q=>q.y)))),maxX=Math.min(W,Math.ceil(Math.max(...path.map(q=>q.x)))),maxY=Math.min(H,Math.ceil(Math.max(...path.map(q=>q.y))));let w=Math.max(1,maxX-minX),h=Math.max(1,maxY-minY),off=document.createElement('canvas');off.width=w;off.height=h;let x=off.getContext('2d');x.drawImage(canvas,minX,minY,w,h,0,0,w,h);x.globalCompositeOperation='destination-in';x.beginPath();x.moveTo(path[0].x-minX,path[0].y-minY);path.slice(1).forEach(q=>x.lineTo(q.x-minX,q.y-minY));x.closePath();x.fill();return{img:off,x:minX,y:minY}}
+function inside(p){if(!selection)return false;let hit=false;for(let i=0,j=selection.length-1;i<selection.length;j=i++){let a=selection[i],b=selection[j];if(((a.y>p.y)!==(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x))hit=!hit}return hit}
+function fill(canvas,x,y,col){let ctx=canvas.getContext('2d'),im=ctx.getImageData(0,0,W,H),d=im.data;if(x<0||y<0||x>=W||y>=H)return;let i=(y*W+x)*4,old=[d[i],d[i+1],d[i+2],d[i+3]],rgb=col.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));if(old[0]===rgb[0]&&old[1]===rgb[1]&&old[2]===rgb[2]&&old[3]===255)return;let pts=[[x,y]],seen=new Uint8Array(W*H),tol=12;while(pts.length){let [a,b]=pts.pop();if(a<0||b<0||a>=W||b>=H)continue;let k=b*W+a;if(seen[k])continue;seen[k]=1;let j=k*4;if(Math.abs(d[j]-old[0])>tol||Math.abs(d[j+1]-old[1])>tol||Math.abs(d[j+2]-old[2])>tol||d[j+3]!==old[3])continue;d[j]=rgb[0];d[j+1]=rgb[1];d[j+2]=rgb[2];d[j+3]=255;pts.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}ctx.putImageData(im,0,0)}
+stack.addEventListener('pointerdown',e=>{let p=position(e),c=layers[active].canvas.getContext('2d');if(tool==='fill'){snap(layers[active]);fill(layers[active].canvas,Math.floor(p.x),Math.floor(p.y),color);snap(layers[active]);return}if(tool==='text'){let t=prompt('Escribe tu texto:');if(t&&t.trim()){snap(layers[active]);c.fillStyle=color;c.font=`${brush*4}px Arial`;c.fillText(t,p.x,p.y);snap(layers[active])}tool='pen';document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool==='pen'));stack.style.cursor='default';return}e.preventDefault();stack.setPointerCapture(e.pointerId);drawing=true;start=p;if(tool==='select'){if(selImg&&inside(p)){moveStart={x:p.x,y:p.y};previewX=selX;previewY=selY}else{selection=[p];selImg=null;lasso=[p];overlay.getContext('2d').clearRect(0,0,W,H)}return}snap(layers[active]);c.lineWidth=brush;c.lineCap='round';c.lineJoin='round';c.strokeStyle=tool==='eraser'?'rgba(0,0,0,1)':color;c.globalCompositeOperation=tool==='eraser'?'destination-out':'source-over';c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x+.1,p.y+.1);c.stroke();c.globalCompositeOperation='source-over'});
+stack.addEventListener('pointermove',e=>{if(!drawing)return;let p=position(e),c=layers[active].canvas.getContext('2d');if(tool==='select'){if(selImg&&moveStart){previewX+=p.x-start.x;previewY+=p.y-start.y;start=p;outline()}else{lasso.push(p);selection=lasso.slice();let o=overlay.getContext('2d');o.clearRect(0,0,W,H);o.strokeStyle='#a34d75';o.lineWidth=2;o.setLineDash([6,4]);o.beginPath();o.moveTo(lasso[0].x,lasso[0].y);lasso.slice(1).forEach(q=>o.lineTo(q.x,q.y));o.stroke()}return}c.lineWidth=brush;c.lineCap='round';c.lineJoin='round';c.strokeStyle=tool==='eraser'?'rgba(0,0,0,1)':color;c.globalCompositeOperation=tool==='eraser'?'destination-out':'source-over';if(tool==='pen'||tool==='eraser'){c.beginPath();c.moveTo(start.x,start.y);c.lineTo(p.x,p.y);c.stroke();start=p}c.globalCompositeOperation='source-over'});
+stack.addEventListener('pointerup',e=>{if(!drawing)return;drawing=false;let p=position(e),c=layers[active].canvas.getContext('2d');if(tool==='select'){if(selImg&&moveStart){selX=previewX;selY=previewY;c.drawImage(selImg,selX,selY);selImg=null;moveStart=null;snap(layers[active]);outline();document.getElementById('statusText').textContent='Selección movida ♡';return}lasso.push(p);selection=lasso.slice();if(selection.length>3){let cut=getLassoImage(layers[active].canvas,selection);selImg=cut.img;selX=cut.x;selY=cut.y;previewX=selX;previewY=selY;c.save();c.globalCompositeOperation='destination-out';c.beginPath();c.moveTo(selection[0].x,selection[0].y);selection.slice(1).forEach(q=>c.lineTo(q.x,q.y));c.closePath();c.fill();c.restore();snap(layers[active]);outline();document.getElementById('statusText').textContent='Selección libre: arrástrala para moverla ♡'}return}c.globalCompositeOperation='source-over';c.strokeStyle=color;c.lineWidth=brush;c.fillStyle=color;if(tool==='line'){c.beginPath();c.moveTo(start.x,start.y);c.lineTo(p.x,p.y);c.stroke()}if(tool==='rect')c.strokeRect(start.x,start.y,p.x-start.x,p.y-start.y);if(tool==='ellipse'){c.beginPath();c.ellipse((start.x+p.x)/2,(start.y+p.y)/2,Math.abs(p.x-start.x)/2,Math.abs(p.y-start.y)/2,0,0,Math.PI*2);c.stroke()}snap(layers[active])});
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;stack.style.cursor=tool==='select'?'crosshair':'default';document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b))});
+function colorFlash(){let chip=document.getElementById('colorChip');if(chip){chip.style.background=color;chip.classList.remove('flash');void chip.offsetWidth;chip.classList.add('flash')}let name=document.getElementById('colorName');if(name)name.textContent='Color elegido ♡'}
+palette.forEach(col=>{let b=document.createElement('button');b.className='swatch';b.style.background=col;b.title='';b.setAttribute('aria-label','Elegir color');b.onclick=()=>{color=col;colorFlash();document.getElementById('statusText').textContent='Color seleccionado ♡'};document.getElementById('palette').appendChild(b)});colorFlash();
+document.getElementById('brushSize').oninput=e=>{brush=+e.target.value;document.getElementById('brushLabel').textContent=brush+' px'};
+document.getElementById('resizeCanvas').onclick=()=>{let w=+document.getElementById('widthInput').value,h=+document.getElementById('heightInput').value;if(w>=100&&w<=3000&&h>=100&&h<=3000){W=w;H=h;layers.forEach(l=>{let old=l.canvas,n=document.createElement('canvas');n.width=W;n.height=H;n.style.width=W+'px';n.style.height=H+'px';n.getContext('2d').drawImage(old,0,0);old.replaceWith(n);l.canvas=n;l.history=[];l.future=[];snap(l)});stack.style.width=W+'px';stack.style.height=H+'px';overlay.width=W;overlay.height=H;document.getElementById('canvasInfo').textContent=`Lienzo ${W} × ${H} px`;render()}else alert('Usa medidas entre 100 y 3000 px.')};
+document.getElementById('addLayer').onclick=()=>{if(layers.length<3){layers.push(layer('Capa '+(layers.length+1)));active=layers.length-1;snap(layers[active]);render()}};
+document.getElementById('deleteLayer').onclick=()=>{if(layers.length>1){layers[active].canvas.remove();layers.splice(active,1);active=Math.max(0,active-1);render()}else alert('Debe quedar al menos una capa.')};
+document.getElementById('undo').onclick=()=>{let l=layers[active];if(l.history.length>1){l.future.push(l.history.pop());restore(l,l.history.at(-1))}};
+document.getElementById('redo').onclick=()=>{let l=layers[active];if(l.future.length){let v=l.future.pop();l.history.push(v);restore(l,v)}};
+document.getElementById('clear').onclick=()=>{let l=layers[active];snap(l);l.canvas.getContext('2d').clearRect(0,0,W,H);snap(l)};
+document.getElementById('save').onclick=()=>{let out=document.createElement('canvas');out.width=W;out.height=H;let c=out.getContext('2d');layers.forEach(l=>{if(l.visible)c.drawImage(l.canvas,0,0)});let a=document.createElement('a');a.download='mi-dibujo-paint-pastel.png';a.href=out.toDataURL('image/png');a.click();document.getElementById('statusText').textContent='PNG descargado ♡'};
+document.getElementById('zoomIn').onclick=()=>{zoom=Math.min(2.5,zoom+.1);applyZoom()};document.getElementById('zoomOut').onclick=()=>{zoom=Math.max(.25,zoom-.1);applyZoom()};document.getElementById('zoomReset').onclick=()=>{zoom=1;applyZoom()};function applyZoom(){stack.style.transform=`scale(${zoom})`;stack.style.transformOrigin='top left';document.getElementById('zoomLabel').textContent=Math.round(zoom*100)+'%'}
+document.getElementById('fileMenu').onclick=()=>document.getElementById('save').click();document.getElementById('editMenu').onclick=()=>document.getElementById('undo').click();document.getElementById('viewMenu').onclick=()=>{zoom=1;applyZoom()};document.getElementById('imageMenu').onclick=()=>document.getElementById('resizeCanvas').click();document.getElementById('colorsMenu').onclick=()=>document.getElementById('palette').scrollIntoView({behavior:'smooth'});document.getElementById('helpMenu').onclick=()=>alert('Dibuja en la capa activa, crea hasta 3 capas y guarda el PNG con transparencia.');
+stack.style.width=W+'px';stack.style.height=H+'px';layers=[layer('Capa 1')];snap(layers[0]);render();applyZoom();
+})();
+</script></body></html>
